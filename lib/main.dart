@@ -1,90 +1,82 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:get/get.dart';
-import 'package:sharer_app/controllers/controller.dart';
-import 'package:sharer_app/lang/en_us.dart';
-import 'package:sharer_app/lang/zh_cn.dart';
-import 'package:sharer_app/lang/zh_tw.dart';
-import 'package:sharer_app/main_window.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/window_manager.dart';
+
+import 'language.dart';
+import 'server/controller.dart';
+import 'server/native_server.dart';
+import 'ui/dashboard.dart';
+import 'ui/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await windowManager.ensureInitialized();
-  WindowOptions windowOptions = const WindowOptions(
-    size: Size(400, 330),
-    center: true,
-    backgroundColor: Colors.transparent,
-    skipTaskbar: false,
-    titleBarStyle: TitleBarStyle.hidden,
-    title: "DAV Server"
+  final prefs = await SharedPreferences.getInstance();
+  final controller = ServerController(prefs, NativeServer());
+  if (prefs.containsKey('username') || prefs.containsKey('password')) {
+    await controller.access.save(prefs);
+  }
+  await controller.refreshAddress();
+  final windowSize = Platform.isMacOS
+      ? const Size(620, 550)
+      : const Size(620, 560);
+  await windowManager.waitUntilReadyToShow(
+    WindowOptions(
+      title: 'Sharer',
+      size: windowSize,
+      minimumSize: windowSize,
+      maximumSize: windowSize,
+      center: true,
+      titleBarStyle: TitleBarStyle.hidden,
+    ),
   );
-  final controller=Get.put(Controller());
-  await controller.init();
-  windowManager.waitUntilReadyToShow(windowOptions, () async {
-    await windowManager.setResizable(false);
-    await windowManager.show();
-    await windowManager.focus();
-  });
-  runApp(const MainApp());
+  await windowManager.setResizable(false);
+  await windowManager.setMaximizable(false);
+  await windowManager.setPreventClose(true);
+  runApp(SharerApp(prefs: prefs, controller: controller));
+  await WidgetsBinding.instance.endOfFrame;
+  await windowManager.show();
+  await windowManager.focus();
 }
 
-class MainTranslations extends Translations {
-  @override
-  Map<String, Map<String, String>> get keys => {
-    'en_US': enUS,
-    'zh_CN': zhCN,
-    'zh_TW': zhTW,
-  };
-}
+class SharerApp extends StatefulWidget {
+  const SharerApp({super.key, required this.prefs, required this.controller});
 
-class MainApp extends StatefulWidget {
-  const MainApp({super.key});
+  final SharedPreferences prefs;
+  final ServerController controller;
 
   @override
-  State<MainApp> createState() => _MainAppState();
+  State<SharerApp> createState() => _SharerAppState();
 }
 
-class _MainAppState extends State<MainApp> {
+class _SharerAppState extends State<SharerApp> {
+  late Language _language = Language.resolve(
+    WidgetsBinding.instance.platformDispatcher.locale,
+    widget.prefs.getInt('langIndex'),
+  );
 
-  final Controller controller=Get.find();
+  void _changeLanguage(Language language) {
+    setState(() => _language = language);
+    widget.prefs.setInt('langIndex', language.index);
+  }
 
   @override
   Widget build(BuildContext context) {
-
-    final brightness = MediaQuery.of(context).platformBrightness;
-
-    return Obx(()=>
-      GetMaterialApp(
-        debugShowCheckedModeBanner: false,
-        locale: controller.lang.value.locale,
-        translations: MainTranslations(),
-        fallbackLocale: const Locale('en', 'US'),
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate
-        ],
-        supportedLocales: supportedLocales.map((item)=>item.locale).toList(),
-        theme: ThemeData(
-          brightness: brightness,
-          fontFamily: 'PuHui', 
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: Colors.blue,
-            brightness: brightness,
-          ),
-          textTheme: brightness==Brightness.dark ? ThemeData.dark().textTheme.apply(
-            fontFamily: 'PuHui',
-            bodyColor: Colors.white,
-            displayColor: Colors.white,
-          ) : ThemeData.light().textTheme.apply(
-            fontFamily: 'PuHui',
-          ),
-        ),
-        home: const Scaffold(
-          body: MainWindow()
-        ),
-      )
+    return MaterialApp(
+      title: 'Sharer',
+      debugShowCheckedModeBanner: false,
+      theme: sharerTheme(Brightness.light),
+      darkTheme: sharerTheme(Brightness.dark),
+      locale: _language.locale,
+      supportedLocales: Language.values.map((lang) => lang.locale),
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: Dashboard(
+        controller: widget.controller,
+        onLanguageChanged: _changeLanguage,
+      ),
     );
   }
 }

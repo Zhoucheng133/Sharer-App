@@ -44,4 +44,5 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-test
+/test/*
+!/test/*_test.dart
