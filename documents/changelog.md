@@ -6,10 +6,10 @@
 - 添加Web页面中手动设置语言和深色模式
 - 添加一些页面动画
 - 添加对纯文本文件的预览
+- 后端框架从gin迁移到Fiber
 - plyr播放器合并至videojs
 
 Changelog:
-
 - Redesigned the desktop app and web interface
 - Added support for multiple user accounts
 - Added per-user permissions
@@ -17,4 +17,5 @@ Changelog:
 - Added controls for choosing the language and switching to dark mode in the web interface
 - Added animations to the web interface
 - Added previews for plain text files
+- Migrated the backend framework from Gin to Fiber
 - Consolidated media playback in Video.js, replacing Plyr
