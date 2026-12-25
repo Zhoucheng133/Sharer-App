@@ -53,13 +53,13 @@ class Beacon extends CustomPainter {
             purple,
             purple.withValues(alpha: 0),
           ],
-          stops: const [0, .38, .77],
+          stops: const [0, .45, .77],
         ).createShader(bounds),
     );
   }
 
   void _sky(Canvas canvas) {
-    final sun = Offset(127, 110 + 80 * progress);
+    final sun = Offset(155, 99 + 91 * progress);
     canvas.drawCircle(sun, 46, Paint()..color = const Color(0x20fff0bc));
     canvas.drawCircle(sun, 31, Paint()..color = const Color(0x42fff0bc));
     canvas.drawCircle(sun, 19, Paint()..color = const Color(0xffffedbf));
@@ -70,7 +70,7 @@ class Beacon extends CustomPainter {
       (-56, 15),
       (-31, 56),
       (12, 29),
-      (70, 111),
+      (90, 128),
       (74, 49),
       (102, 16),
       (155, 37),
@@ -92,7 +92,7 @@ class Beacon extends CustomPainter {
       (45.0, 24.0),
       (192.0, 43.0),
       (317.0, 32.0),
-      (100.0, 84.0),
+      (128.0, 78.0),
     ]) {
       canvas.drawPath(
         Path()
@@ -190,8 +190,8 @@ class Beacon extends CustomPainter {
       (6, 177, 25),
       (53, 194, 30),
       (52, 165, 27),
-      (151, 187, 20),
-      (174, 166, 21),
+      (99, 187, 20),
+      (183, 166, 15),
       (78, 181, 10),
     ]) {
       final start = Offset(x, y);
@@ -199,10 +199,10 @@ class Beacon extends CustomPainter {
     }
     ripple.color = _blend(0xffffbdac, 0xff7886e8);
     for (final (x, y, width) in const <(double, double, double)>[
-      (98, 164, 51),
-      (112, 171, 23),
-      (103, 178, 44),
-      (120, 189, 13),
+      (126, 164, 51),
+      (140, 171, 23),
+      (131, 178, 44),
+      (148, 189, 13),
     ]) {
       final start = Offset(x, y);
       canvas.drawLine(start, start.translate(width, 0), ripple);

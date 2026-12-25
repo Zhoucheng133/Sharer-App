@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'server/native_server.dart';
+
 // The order matches the language indices saved by earlier releases.
 enum Language {
   english('English', Locale('en', 'US')),
@@ -35,6 +37,15 @@ enum Language {
   String status(bool running) => running
       ? _t('Server is running', '服务运行中', '服務執行中')
       : _t('Server is offline', '服务尚未启动', '服務尚未啟動');
+  String get web => _t('Web', '网页', '網頁');
+  String get both => _t('Both', '同时开启', '同時開啟');
+  String get copyDav =>
+      _t('Copy WebDAV address', '复制 WebDAV 地址', '複製 WebDAV 位址');
+  String get invalidDavName => _t(
+    'Remove the colon for WebDAV.',
+    'WebDAV 用户名不能含有冒号。',
+    'WebDAV 使用者名稱不能含有冒號。',
+  );
   String get address => _t('Web address', '分享网址', '分享網址');
   String get openAddress => _t('Open in browser', '在浏览器中打开', '在瀏覽器中開啟');
   String get browserError =>
@@ -45,7 +56,7 @@ enum Language {
     '服務未回應，請檢查分享路徑和連接埠。',
   );
   String get copyAddress => _t('Copy address', '复制地址', '複製位址');
-  String get copied => _t('Share URL copied', '已复制分享网址', '已複製分享網址');
+  String get copied => _t('Address copied', '已复制地址', '已複製位址');
   String get start => _t('Start server', '启动服务', '啟動服務');
   String get stop => _t('Stop server', '停止服务', '停止服務');
   String get settings => _t('Server settings', '服务器配置', '伺服器設定');
@@ -93,11 +104,23 @@ enum Language {
   String get cancel => _t('Cancel', '取消', '取消');
   String get save => _t('Save', '保存', '儲存');
   String get ok => _t('OK', '知道了', '知道了');
-  String get footer => _t(
-    'Open this address in a browser on the same network.',
-    '在同一网络的设备上，用浏览器打开上方网址。',
-    '在同一網路的裝置上，用瀏覽器開啟上方網址。',
-  );
+  String footer(Services services) => switch (services) {
+    Services.dav => _t(
+      'Connect to this address in a WebDAV client on the same network.',
+      '在同一网络的设备上，用 WebDAV 客户端连接上方地址。',
+      '在同一網路的裝置上，用 WebDAV 用戶端連線至上方位址。',
+    ),
+    Services.both => _t(
+      'Web and WebDAV share the same folder, accounts and permissions.',
+      '网页和 WebDAV 共用分享路径、账号和访问权限。',
+      '網頁和 WebDAV 共用分享路徑、帳號和存取權限。',
+    ),
+    Services.web => _t(
+      'Open this address in a browser on the same network.',
+      '在同一网络的设备上，用浏览器打开上方网址。',
+      '在同一網路的裝置上，用瀏覽器開啟上方網址。',
+    ),
+  };
   String get localOnly => _t(
     'No LAN address found. This address works on this device only.',
     '未找到局域网地址，当前地址仅可在本机使用。',

@@ -129,14 +129,15 @@ class _DashboardState extends State<Dashboard> with WindowListener {
   Future<void> _manage() async {
     final result = await showDialog<Access>(
       context: context,
-      builder: (_) => AccessDialog(access: server.access),
+      builder: (_) =>
+          AccessDialog(access: server.access, dav: server.services.hasDav),
     );
     if (mounted && result != null) await server.changeAccess(result);
   }
 
-  Future<void> _copy() async {
+  Future<void> _copy(String address) async {
     if (!server.validPort) return _message(t.badPort);
-    await Clipboard.setData(ClipboardData(text: server.address));
+    await Clipboard.setData(ClipboardData(text: address));
     if (mounted) _message(t.copied);
   }
 
@@ -158,9 +159,9 @@ class _DashboardState extends State<Dashboard> with WindowListener {
       if (server.running) return await server.stop();
       if (server.directory.isEmpty) return _message(t.choose);
       if (!server.validPort) return _message(t.badPort);
-      if (!server.access.valid) {
+      if (!server.validAccess) {
         await _manage();
-        if (!mounted || !server.access.valid) return;
+        if (!mounted || !server.validAccess) return;
       }
       await server.start();
     } catch (error) {
@@ -201,7 +202,9 @@ class _DashboardState extends State<Dashboard> with WindowListener {
             Padding(
               padding: const EdgeInsets.fromLTRB(30, 0, 30, 18),
               child: _Footer(
-                message: server.host == '127.0.0.1' ? t.localOnly : t.footer,
+                message: server.host == '127.0.0.1'
+                    ? t.localOnly
+                    : t.footer(server.services),
                 onChange: widget.onLanguageChanged,
               ),
             ),

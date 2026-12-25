@@ -93,6 +93,10 @@ class Access {
         );
   }
 
+  // HTTP Basic separates the user name from the password with a colon.
+  bool get davCompatible =>
+      anonymous || users.every((user) => !user.name.contains(':'));
+
   String get usersJson {
     if (anonymous) return '[]';
     if (!valid) throw StateError('Missing, invalid or duplicate account');

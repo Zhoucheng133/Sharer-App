@@ -12,7 +12,14 @@ Also available in English. Click [HERE](/documents/en.md) to view the English ve
 	<img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200"/>
 </a>
 
-这是一个用于将本机（Windows & Mac）作为文件服务器的App，可以在局域网内用各种设备通过网页访问，如果你要查找移动版本，应该访问[Sharer Mobile](https://github.com/Zhoucheng133/Sharer-Mobile)仓库
+Sharer 可以将 Windows 或 Mac 上的文件夹共享给局域网内的浏览器和 WebDAV 客户端。移动版请查看 [Sharer Mobile](https://github.com/Zhoucheng133/Sharer-Mobile)。
+
+在“服务器配置”中选择“网页”“WebDAV”或“同时开启”，再启动服务。首次使用默认只开启网页，之后会记住上次的选择。切换模式前请先停止服务。
+
+- 浏览器访问 `http://192.168.1.120:8080`。
+- WebDAV 客户端连接 `http://192.168.1.120:8080/dav`。
+
+请以顶部卡片显示的实际地址为准。两种服务共用分享路径、端口和访问权限。选择账号登录后，同一账号在两边使用相同的用户名、密码和读写权限。启用 WebDAV 时，用户名不能含有英文冒号。
 
 **★ Sharer** | **[Sharer Mobile](https://github.com/Zhoucheng133/Sharer-Mobile)**
 

@@ -16,7 +16,7 @@ class ServerCard extends StatelessWidget {
 
   final ServerController controller;
   final VoidCallback onToggle;
-  final VoidCallback onCopy;
+  final ValueChanged<String> onCopy;
   final VoidCallback onOpen;
 
   @override
@@ -89,7 +89,8 @@ class ServerCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  _addressRow(t),
+                  _addressRow(t, dav: false),
+                  _addressRow(t, dav: true),
                   const SizedBox(height: 13),
                   FilledButton.icon(
                     onPressed: controller.busy ? null : onToggle,
@@ -129,25 +130,45 @@ class ServerCard extends StatelessWidget {
     );
   }
 
-  Widget _addressRow(Language t) {
+  Widget _addressRow(Language t, {required bool dav}) {
+    final enabled = dav
+        ? controller.services.hasDav
+        : controller.services.hasWeb;
+    final color = enabled ? Colors.white : Colors.white54;
+    final address = dav ? controller.davAddress : controller.address;
     final actionStyle = IconButton.styleFrom(
       fixedSize: const Size.square(32),
       minimumSize: const Size.square(32),
       padding: EdgeInsets.zero,
       foregroundColor: Colors.white,
+      disabledForegroundColor: Colors.white38,
       hoverColor: Colors.white.withAlpha(32),
     );
     return Row(
       children: [
+        Container(
+          width: 60,
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          decoration: BoxDecoration(
+            color: Colors.white.withAlpha(enabled ? 36 : 16),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            dav ? 'WebDAV' : t.web,
+            textAlign: TextAlign.center,
+            style: titleStyle.copyWith(fontSize: 11, color: color),
+          ),
+        ),
+        const SizedBox(width: 9),
         Flexible(
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              controller.address,
-              semanticsLabel: '${t.address} ${controller.address}',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 22,
+              address,
+              semanticsLabel: dav ? 'WebDAV $address' : '${t.address} $address',
+              style: TextStyle(
+                color: color,
+                fontSize: 16,
                 height: 1.3,
                 fontWeight: FontWeight.bold,
                 letterSpacing: .3,
@@ -157,21 +178,20 @@ class ServerCard extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         IconButton(
-          tooltip: t.copyAddress,
-          onPressed: onCopy,
+          tooltip: dav ? t.copyDav : t.copyAddress,
+          onPressed: enabled ? () => onCopy(address) : null,
           style: actionStyle,
           icon: const Icon(Icons.copy_rounded, size: 17),
         ),
-        // Reserve the open button’s space so the URL does not resize.
-        if (controller.running)
+        if (!dav)
           IconButton(
             tooltip: t.openAddress,
-            onPressed: controller.busy ? null : onOpen,
+            onPressed: enabled && controller.running && !controller.busy
+                ? onOpen
+                : null,
             style: actionStyle,
             icon: const Icon(Icons.open_in_new_rounded, size: 18),
-          )
-        else
-          const SizedBox(width: 32),
+          ),
       ],
     );
   }

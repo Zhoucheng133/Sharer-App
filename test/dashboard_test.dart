@@ -10,9 +10,16 @@ import 'package:sharer_app/ui/beacon.dart';
 
 class _Server implements ShareServer {
   Access? active;
+  Services? mode;
 
   @override
-  Future<void> start(String directory, int port, Access access) async {
+  Future<void> start(
+    String directory,
+    int port,
+    Access access, {
+    Services services = Services.web,
+  }) async {
+    mode = services;
     active = access;
   }
 
@@ -53,6 +60,34 @@ void main() {
       expect(next.users.single.name, 'alice');
       expect(next.valid, isFalse);
       expect(next.anonymous, isFalse);
+    },
+  );
+
+  test(
+    'Web-only usernames remain usable when switching back from DAV',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'path': '/shared',
+        'services': 'invalid',
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final server = _Server();
+      final controller = ServerController(prefs, server);
+      expect(controller.services, Services.web);
+      await controller.changeAccess(
+        const Access(
+          anonymous: false,
+          users: [Account(name: 'a:b', password: 'secret')],
+        ),
+      );
+      controller.selectServices(Services.both);
+      expect(controller.validAccess, isFalse);
+      await controller.start();
+      expect(server.active, isNull);
+      controller.selectServices(Services.web);
+      await controller.start();
+      expect(server.active?.users.single.name, 'a:b');
+      await controller.stop();
     },
   );
 
@@ -101,12 +136,92 @@ void main() {
     expect(progress(), 0);
   });
 
+  testWidgets('service selection controls both URLs and survives a restart', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(620, 610);
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({'langIndex': 1, 'path': '/shared'});
+    final prefs = await SharedPreferences.getInstance();
+    final server = _Server();
+    final controller = ServerController(prefs, server)..host = '192.168.1.120';
+    await tester.pumpWidget(SharerApp(prefs: prefs, controller: controller));
+    await tester.pumpAndSettle();
+    Future<void> tap(String label) async {
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+    }
+
+    bool enabled(String tooltip) =>
+        tester
+            .widget<IconButton>(
+              find.byWidgetPredicate(
+                (w) => w is IconButton && w.tooltip == tooltip,
+              ),
+            )
+            .onPressed !=
+        null;
+
+    const url = 'http://192.168.1.120:8080';
+    expect(controller.services, Services.web);
+    expect(find.text(url), findsOneWidget);
+    expect(find.text('$url/dav'), findsOneWidget);
+    expect(enabled('复制地址'), isTrue);
+    expect(enabled('复制 WebDAV 地址'), isFalse);
+    expect(enabled('在浏览器中打开'), isFalse);
+    await tap('WebDAV');
+    expect(find.text(url), findsOneWidget);
+    expect(find.text('$url/dav'), findsOneWidget);
+    await tap('启动服务');
+    expect(server.mode, Services.dav);
+    expect(enabled('复制地址'), isFalse);
+    expect(enabled('复制 WebDAV 地址'), isTrue);
+    expect(enabled('在浏览器中打开'), isFalse);
+    await tap('网页');
+    expect(controller.services, Services.dav);
+    await tap('停止服务');
+    await tap('同时开启');
+    await tap('启动服务');
+    expect(server.mode, Services.both);
+    expect(enabled('在浏览器中打开'), isTrue);
+    expect(find.text(url), findsOneWidget);
+    expect(find.text('$url/dav'), findsOneWidget);
+    expect(find.byTooltip('在浏览器中打开'), findsOneWidget);
+    expect(find.byTooltip('复制 WebDAV 地址'), findsOneWidget);
+    String? copied;
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied = call.arguments['text'] as String;
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await tester.tap(find.byTooltip('复制 WebDAV 地址'));
+    await tester.pumpAndSettle();
+    expect(copied, '$url/dav');
+    await tester.tap(find.byTooltip('复制地址'));
+    await tester.pumpAndSettle();
+    expect(copied, url);
+    expect(
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .maxScrollExtent,
+      0,
+    );
+    expect(ServerController(prefs, _Server()).services, Services.both);
+  });
+
   for (final dark in [false, true]) {
     testWidgets('dashboard controls, permissions and locale (dark=$dark)', (
       tester,
     ) async {
       tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(620, 550);
+      tester.view.physicalSize = const Size(620, 610);
       addTearDown(tester.view.reset);
       tester.platformDispatcher.platformBrightnessTestValue = dark
           ? Brightness.dark

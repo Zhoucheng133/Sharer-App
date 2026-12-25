@@ -10,7 +10,11 @@ class ServerController extends ChangeNotifier {
   ServerController(this._prefs, this._server)
     : directory = _prefs.getString('path') ?? '',
       port = _prefs.getString('port') ?? '8080',
-      access = Access.load(_prefs);
+      access = Access.load(_prefs),
+      _services = Services.values.firstWhere(
+        (mode) => mode.name == _prefs.getString('services'),
+        orElse: () => Services.web,
+      );
 
   final SharedPreferences _prefs;
   final ShareServer _server;
@@ -19,6 +23,10 @@ class ServerController extends ChangeNotifier {
   String directory;
   String port;
   Access access;
+  Services _services;
+  Services get services => _services;
+  bool get validAccess =>
+      access.valid && (!services.hasDav || access.davCompatible);
   bool _running = false;
   bool _busy = false;
   bool get editable => !running && !busy;
@@ -31,6 +39,15 @@ class ServerController extends ChangeNotifier {
 
   bool get validPort => portNumber != null;
   String get address => 'http://$host:${portNumber ?? '—'}';
+
+  String get davAddress => '$address/dav';
+
+  void selectServices(Services value) {
+    if (!editable || value == services) return;
+    _services = value;
+    notifyListeners();
+    _prefs.setString('services', value.name);
+  }
 
   Future<void> refreshAddress() async {
     host = await _lanAddress();
@@ -59,13 +76,13 @@ class ServerController extends ChangeNotifier {
 
   Future<void> start() async {
     final number = portNumber;
-    if (!editable || number == null || directory.isEmpty || !access.valid) {
+    if (!editable || number == null || directory.isEmpty || !validAccess) {
       return;
     }
     _busy = true;
     notifyListeners();
     try {
-      await _server.start(directory, number, access);
+      await _server.start(directory, number, access, services: services);
       _running = true;
       _prefs.setString('port', port);
     } finally {

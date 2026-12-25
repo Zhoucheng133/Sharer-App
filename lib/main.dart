@@ -21,8 +21,8 @@ Future<void> main() async {
   }
   await controller.refreshAddress();
   final windowSize = Platform.isMacOS
-      ? const Size(620, 550)
-      : const Size(620, 560);
+      ? const Size(620, 610)
+      : const Size(620, 620);
   await windowManager.waitUntilReadyToShow(
     WindowOptions(
       title: 'Sharer',

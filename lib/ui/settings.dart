@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../language.dart';
 import '../server/access.dart';
 import '../server/controller.dart';
+import '../server/native_server.dart';
 import 'theme.dart';
 
 class Settings extends StatelessWidget {
@@ -56,15 +57,65 @@ class Settings extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          t.settings,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            height: 1.4,
-          ),
+        Row(
+          children: [
+            Text(
+              t.settings,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                height: 1.4,
+              ),
+            ),
+            const Spacer(),
+            SegmentedButton<Services>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: Services.web,
+                  label: Text(t.web),
+                  icon: const Icon(Icons.language_rounded),
+                ),
+                const ButtonSegment(
+                  value: Services.dav,
+                  label: Text('WebDAV'),
+                  icon: Icon(Icons.dns_outlined),
+                ),
+                ButtonSegment(
+                  value: Services.both,
+                  label: Text(t.both),
+                  icon: const Icon(Icons.layers_outlined),
+                ),
+              ],
+              selected: {controller.services},
+              onSelectionChanged: controller.editable
+                  ? (values) => controller.selectServices(values.single)
+                  : null,
+              style:
+                  SegmentedButton.styleFrom(
+                    minimumSize: const Size(90, 36),
+                    textStyle: titleStyle,
+                    iconSize: 16,
+                    side: BorderSide(color: colors.outlineVariant),
+                  ).copyWith(
+                    backgroundColor: WidgetStateProperty.fromMap({
+                      WidgetState.selected: controller.editable
+                          ? colors.primary
+                          : colors.primaryContainer,
+                      WidgetState.any: colors.surface,
+                    }),
+                    foregroundColor: WidgetStateProperty.fromMap({
+                      WidgetState.selected: controller.editable
+                          ? colors.onPrimary
+                          : colors.onPrimaryContainer,
+                      WidgetState.disabled: colors.onSurface.withAlpha(100),
+                      WidgetState.any: colors.onSurface,
+                    }),
+                  ),
+            ),
+          ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         _Panel(
           title: t.directory,
           icon: Icons.folder_outlined,

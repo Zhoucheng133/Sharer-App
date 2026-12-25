@@ -5,9 +5,10 @@ import '../server/access.dart';
 import 'theme.dart';
 
 class AccessDialog extends StatefulWidget {
-  const AccessDialog({super.key, required this.access});
+  const AccessDialog({super.key, required this.access, required this.dav});
 
   final Access access;
+  final bool dav;
 
   @override
   State<AccessDialog> createState() => _AccessDialogState();
@@ -143,6 +144,7 @@ class _AccessDialogState extends State<AccessDialog> {
                           _UserRow(
                             key: ObjectKey(user),
                             user: user,
+                            dav: widget.dav,
                             duplicate: (name) => _users.any(
                               (other) =>
                                   other != user && other.name.trim() == name,
@@ -197,10 +199,12 @@ class _UserRow extends StatefulWidget {
   const _UserRow({
     super.key,
     required this.user,
+    required this.dav,
     required this.duplicate,
     required this.onRemove,
   });
   final _UserDraft user;
+  final bool dav;
   final bool Function(String) duplicate;
   final VoidCallback? onRemove;
 
@@ -237,6 +241,7 @@ class _UserRowState extends State<_UserRow> {
               validator: (text) {
                 final name = text?.trim() ?? '';
                 if (!Account.validName(name)) return t.invalidUser;
+                if (widget.dav && name.contains(':')) return t.invalidDavName;
                 return widget.duplicate(name) ? t.duplicateUser : null;
               },
             ),

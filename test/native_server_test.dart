@@ -36,6 +36,30 @@ void main() {
       addTearDown(() => client.close(force: true));
 
       final root = Uri.parse('http://127.0.0.1:$port/');
+      Future<String> request(
+        String method,
+        String path,
+        int status, {
+        Account? user,
+        String? body,
+      }) async {
+        final req = await client.openUrl(method, root.resolve(path));
+        if (user != null) {
+          final pair = utf8.encode('${user.name}:${user.password}');
+          req.headers.set(
+            HttpHeaders.authorizationHeader,
+            'Basic ${base64Encode(pair)}',
+          );
+        }
+        if (method == 'PROPFIND') req.headers.set('Depth', '1');
+        if (body != null) req.write(body);
+        final response = await req.close();
+        final data = await response.transform(utf8.decoder).join();
+        expect(response.statusCode, status, reason: '$method $path');
+        return data;
+      }
+
+      await request('PROPFIND', '/dav', 404);
       final page = await (await client.getUrl(root)).close();
       expect(
         await page.transform(utf8.decoder).join(),
@@ -48,6 +72,14 @@ void main() {
       await denied.drain<void>();
       await server.stop();
 
+      await server.start(directory.path, port, guest, services: Services.dav);
+      await request('GET', '/', 404);
+      await request('GET', '/api/auth', 404);
+      await request('POST', '/api/list', 404);
+      await request('PROPFIND', '/dav', 207);
+      await request('PUT', '/dav/no.txt', 403, body: 'no');
+      await server.stop();
+
       const access = Access(
         anonymous: false,
         users: [
@@ -55,19 +87,52 @@ void main() {
           Account(name: 'editor', password: 'edit:1'),
         ],
       );
-      await server.start(directory.path, port, access);
+      await server.start(directory.path, port, access, services: Services.both);
+      await request('PROPFIND', '/dav', 401);
+      await request(
+        'PROPFIND',
+        '/dav',
+        401,
+        user: const Account(name: 'editor', password: 'wrong'),
+      );
       for (final account in access.users) {
-        final request = await client.postUrl(root.resolve('/api/login'));
-        request.headers.contentType = ContentType.json;
-        request.write(
+        final login = await client.postUrl(root.resolve('/api/login'));
+        login.headers.contentType = ContentType.json;
+        login.write(
           jsonEncode({'name': account.name, 'password': account.password}),
         );
-        final response = await request.close();
+        final response = await login.close();
         expect(response.statusCode, HttpStatus.ok);
         final auth = jsonDecode(await response.transform(utf8.decoder).join());
         expect(auth['username'], account.name);
         expect(auth['readOnly'], account.readOnly);
+        await request('PROPFIND', '/dav', 207, user: account);
+        await request(
+          'PUT',
+          '/dav/shared.txt',
+          account.readOnly ? 403 : 201,
+          user: account,
+          body: 'shared',
+        );
+        final mkdir = await client.postUrl(root.resolve('/api/mkdir'));
+        mkdir.cookies.addAll(response.cookies);
+        mkdir.headers.contentType = ContentType.json;
+        mkdir.write(jsonEncode({'path': '/', 'name': 'web'}));
+        final result = await mkdir.close();
+        expect(result.statusCode, account.readOnly ? 403 : 200);
+        await result.drain<void>();
       }
+      final reader = access.users.first;
+      expect(
+        await request('PROPFIND', '/dav/', 207, user: reader),
+        contains('/dav/web/'),
+      );
+      expect(
+        await request('GET', '/dav/shared.txt', 200, user: reader),
+        'shared',
+      );
+      await request('DELETE', '/dav/shared.txt', 403, user: reader);
+      await request('GET', '/api/raw?path=shared.txt', 401);
     },
     skip: !Platform.isMacOS && !Platform.isWindows,
   );

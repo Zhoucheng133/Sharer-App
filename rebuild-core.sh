@@ -58,7 +58,7 @@ echo '[4/4] 校验架构、导出接口和网页资源'
 file "$stage/libserver.dll" | grep -E 'PE32\+.*DLL.*x86-64'
 nm -gU "$stage/libserver.dylib" > "$stage/mac.exports"
 xcrun llvm-objdump -p "$stage/libserver.dll" > "$stage/win.exports"
-for symbol in StartServer StopServer; do
+for symbol in StartServer StartServices StopServer; do
   grep -q " _$symbol$" "$stage/mac.exports" || fail "macOS 缺少 $symbol"
   grep -q " $symbol$" "$stage/win.exports" || fail "Windows 缺少 $symbol"
 done

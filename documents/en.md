@@ -12,7 +12,14 @@
   <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200"/>
 </a>
 
-Sharer turns your Windows PC or Mac into a file server. Other devices on the same local network can access your files through a web browser. For the mobile version, see [Sharer Mobile](https://github.com/Zhoucheng133/Sharer-Mobile).
+Sharer turns your Windows PC or Mac into a file server. Other devices on the same local network can access your files through a browser or WebDAV client. For the mobile version, see [Sharer Mobile](https://github.com/Zhoucheng133/Sharer-Mobile).
+
+Choose **Web**, **WebDAV**, or **Both** under Server settings before starting. Sharer defaults to Web and remembers your selection. Stop the server before switching modes.
+
+- Open `http://192.168.1.120:8080` in a browser.
+- Connect to `http://192.168.1.120:8080/dav` in a WebDAV client.
+
+Use the addresses on your server card. Both services share the folder, port, accounts, passwords and permissions. When WebDAV is enabled, usernames cannot contain a colon.
 
 **★ Sharer** | **[Sharer Mobile](https://github.com/Zhoucheng133/Sharer-Mobile)**
 
