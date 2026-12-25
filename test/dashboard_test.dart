@@ -170,7 +170,27 @@ void main() {
     expect(enabled('复制地址'), isTrue);
     expect(enabled('复制 WebDAV 地址'), isFalse);
     expect(enabled('在浏览器中打开'), isFalse);
-    await tap('WebDAV');
+    double alpha(String address) =>
+        tester.widget<Text>(find.text(address)).style!.color!.a;
+    await tester.tap(find.text('WebDAV').last);
+    await tester.pump();
+    expect(enabled('复制地址'), isFalse);
+    expect(enabled('复制 WebDAV 地址'), isTrue);
+    final copies = find.byIcon(Icons.copy_rounded);
+    double iconAlpha(int index) =>
+        tester.widget<Icon>(copies.at(index)).color!.a;
+    await tester.pump(kThemeChangeDuration ~/ 2);
+    for (final address in [url, '$url/dav']) {
+      expect(alpha(address), closeTo((Colors.white54.a + 1) / 2, .001));
+    }
+    for (final index in [0, 1]) {
+      expect(iconAlpha(index), closeTo((Colors.white38.a + 1) / 2, .001));
+    }
+    await tester.pump(kThemeChangeDuration ~/ 2);
+    expect(iconAlpha(0), Colors.white38.a);
+    expect(iconAlpha(1), 1);
+    expect(alpha(url), Colors.white54.a);
+    expect(alpha('$url/dav'), 1);
     expect(find.text(url), findsOneWidget);
     expect(find.text('$url/dav'), findsOneWidget);
     await tap('启动服务');

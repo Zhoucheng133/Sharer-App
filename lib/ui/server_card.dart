@@ -89,8 +89,8 @@ class ServerCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  _addressRow(t, dav: false),
-                  _addressRow(t, dav: true),
+                  _addressRow(context, t, dav: false),
+                  _addressRow(context, t, dav: true),
                   const SizedBox(height: 13),
                   FilledButton.icon(
                     onPressed: controller.busy ? null : onToggle,
@@ -130,69 +130,81 @@ class ServerCard extends StatelessWidget {
     );
   }
 
-  Widget _addressRow(Language t, {required bool dav}) {
+  Widget _addressRow(BuildContext context, Language t, {required bool dav}) {
     final enabled = dav
         ? controller.services.hasDav
         : controller.services.hasWeb;
-    final color = enabled ? Colors.white : Colors.white54;
-    final address = dav ? controller.davAddress : controller.address;
-    final actionStyle = IconButton.styleFrom(
-      fixedSize: const Size.square(32),
-      minimumSize: const Size.square(32),
-      padding: EdgeInsets.zero,
-      foregroundColor: Colors.white,
-      disabledForegroundColor: Colors.white38,
-      hoverColor: Colors.white.withAlpha(32),
-    );
-    return Row(
-      children: [
-        Container(
-          width: 60,
-          padding: const EdgeInsets.symmetric(vertical: 3),
-          decoration: BoxDecoration(
-            color: Colors.white.withAlpha(enabled ? 36 : 16),
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Text(
-            dav ? 'WebDAV' : t.web,
-            textAlign: TextAlign.center,
-            style: titleStyle.copyWith(fontSize: 11, color: color),
-          ),
-        ),
-        const SizedBox(width: 9),
-        Flexible(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              address,
-              semanticsLabel: dav ? 'WebDAV $address' : '${t.address} $address',
-              style: TextStyle(
-                color: color,
-                fontSize: 16,
-                height: 1.3,
-                fontWeight: FontWeight.bold,
-                letterSpacing: .3,
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: enabled ? 1.0 : 0.0),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : kThemeChangeDuration,
+      builder: (_, progress, _) {
+        final color = Color.lerp(Colors.white54, Colors.white, progress)!;
+        final iconColor = Color.lerp(Colors.white38, Colors.white, progress)!;
+        final address = dav ? controller.davAddress : controller.address;
+        final actionStyle = IconButton.styleFrom(
+          fixedSize: const Size.square(32),
+          minimumSize: const Size.square(32),
+          padding: EdgeInsets.zero,
+          foregroundColor: Colors.white,
+          disabledForegroundColor: Colors.white38,
+          hoverColor: Colors.white.withAlpha(32),
+        );
+        return Row(
+          children: [
+            Container(
+              width: 60,
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.white.withAlpha((16 + 20 * progress).round()),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                dav ? 'WebDAV' : t.web,
+                textAlign: TextAlign.center,
+                style: titleStyle.copyWith(fontSize: 11, color: color),
               ),
             ),
-          ),
-        ),
-        const SizedBox(width: 6),
-        IconButton(
-          tooltip: dav ? t.copyDav : t.copyAddress,
-          onPressed: enabled ? () => onCopy(address) : null,
-          style: actionStyle,
-          icon: const Icon(Icons.copy_rounded, size: 17),
-        ),
-        if (!dav)
-          IconButton(
-            tooltip: t.openAddress,
-            onPressed: enabled && controller.running && !controller.busy
-                ? onOpen
-                : null,
-            style: actionStyle,
-            icon: const Icon(Icons.open_in_new_rounded, size: 18),
-          ),
-      ],
+            const SizedBox(width: 9),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  address,
+                  semanticsLabel: dav
+                      ? 'WebDAV $address'
+                      : '${t.address} $address',
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 16,
+                    height: 1.3,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: .3,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            IconButton(
+              tooltip: dav ? t.copyDav : t.copyAddress,
+              onPressed: enabled ? () => onCopy(address) : null,
+              style: actionStyle,
+              // Avoid animating each tween frame again via IconButton's theme.
+              icon: Icon(Icons.copy_rounded, size: 17, color: iconColor),
+            ),
+            if (!dav)
+              IconButton(
+                tooltip: t.openAddress,
+                onPressed: enabled && controller.running && !controller.busy
+                    ? onOpen
+                    : null,
+                style: actionStyle,
+                icon: const Icon(Icons.open_in_new_rounded, size: 18),
+              ),
+          ],
+        );
+      },
     );
   }
 }
