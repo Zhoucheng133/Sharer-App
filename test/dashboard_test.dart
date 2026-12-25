@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +12,7 @@ import 'package:sharer_app/ui/beacon.dart';
 class _Server implements ShareServer {
   Access? active;
   Services? mode;
+  bool? rootRequested;
 
   @override
   Future<void> start(
@@ -18,8 +20,10 @@ class _Server implements ShareServer {
     int port,
     Access access, {
     Services services = Services.web,
+    bool davAtRoot = false,
   }) async {
     mode = services;
+    rootRequested = davAtRoot;
     active = access;
   }
 
@@ -136,6 +140,31 @@ void main() {
     expect(progress(), 0);
   });
 
+  testWidgets('long Web and WebDAV URLs fit without shrinking', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(620, 610);
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({
+      'port': '65535',
+      'services': 'both',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final controller = ServerController(prefs, _Server())
+      ..host = '192.168.188.188';
+    await tester.pumpWidget(SharerApp(prefs: prefs, controller: controller));
+    await tester.pumpAndSettle();
+
+    for (final url in [controller.address, controller.davAddress]) {
+      final text = find.text(url);
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(of: text, matching: find.byType(RichText)),
+      );
+      expect(tester.widget<Text>(text).style!.fontSize, 16);
+      expect(paragraph.getTransformTo(null).entry(0, 0), 1);
+      expect(paragraph.didExceedMaxLines, isFalse);
+    }
+  });
+
   testWidgets('service selection controls both URLs and survives a restart', (
     tester,
   ) async {
@@ -236,6 +265,63 @@ void main() {
     expect(ServerController(prefs, _Server()).services, Services.both);
   });
 
+  testWidgets('WebDAV root is opt-in, persistent and limited to DAV alone', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(620, 610);
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({
+      'langIndex': 1,
+      'path': '/shared',
+      'services': 'dav',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final server = _Server();
+    final controller = ServerController(prefs, server)..host = '192.168.1.123';
+    await tester.pumpWidget(SharerApp(prefs: prefs, controller: controller));
+    await tester.pumpAndSettle();
+    Future<void> tap(Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    const url = 'http://192.168.1.123:8080';
+    final settings = find.byTooltip('设置');
+    final toggle = find.byType(SwitchListTile);
+    final close = find.byType(CloseButton);
+    expect(controller.davAddress, '$url/dav');
+    await tap(settings);
+    expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+    await tap(toggle);
+    await tap(close);
+    expect(find.text('$url/dav'), findsNothing);
+    expect(find.text(url), findsNWidgets(2));
+    expect(ServerController(prefs, _Server()).davAtRoot, isTrue);
+
+    await tap(find.text('启动服务'));
+    expect(server.rootRequested, isTrue);
+    await tap(settings);
+    expect(tester.widget<SwitchListTile>(toggle).onChanged, isNull);
+    await tap(find.text('繁體中文'));
+    expect(find.text('設定'), findsOneWidget);
+    await tap(find.text('简体中文'));
+    await tap(close);
+    await tap(find.text('停止服务'));
+    await tap(find.text('同时开启'));
+    expect(controller.davAddress, '$url/dav');
+    await tap(find.text('启动服务'));
+    expect(server.rootRequested, isFalse);
+    await tap(find.text('停止服务'));
+    await tap(find.text('WebDAV').last);
+    expect(controller.davAddress, url);
+    await tap(settings);
+    await tap(toggle);
+    await tap(close);
+    expect(controller.davAddress, '$url/dav');
+    expect(ServerController(prefs, _Server()).davAtRoot, isFalse);
+  });
+
   for (final dark in [false, true]) {
     testWidgets('dashboard controls, permissions and locale (dark=$dark)', (
       tester,
@@ -279,9 +365,11 @@ void main() {
       expect(find.text('http://192.168.1.120:9000'), findsOneWidget);
       await tap(find.text('停止服务'));
       expect(server.active, isNull);
-      await tap(find.byTooltip('语言'));
-      await tester.tapAt(tester.getCenter(find.text('English')));
-      await tester.pumpAndSettle();
+      await tap(find.byTooltip('设置'));
+      expect(find.text('语言'), findsOneWidget);
+      await tap(find.text('English'));
+      expect(find.text('Language'), findsOneWidget);
+      await tap(find.byType(CloseButton));
       expect(prefs.getInt('langIndex'), 0);
       await tap(find.text('Permissions'));
       await tap(find.text('Sign-in required'));

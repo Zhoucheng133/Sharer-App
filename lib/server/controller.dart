@@ -11,6 +11,7 @@ class ServerController extends ChangeNotifier {
     : directory = _prefs.getString('path') ?? '',
       port = _prefs.getString('port') ?? '8080',
       access = Access.load(_prefs),
+      _davAtRoot = _prefs.getBool('davAtRoot') ?? false,
       _services = Services.values.firstWhere(
         (mode) => mode.name == _prefs.getString('services'),
         orElse: () => Services.web,
@@ -25,6 +26,9 @@ class ServerController extends ChangeNotifier {
   Access access;
   Services _services;
   Services get services => _services;
+  bool _davAtRoot;
+  bool get davAtRoot => _davAtRoot;
+  bool get _useDavRoot => services == Services.dav && davAtRoot;
   bool get validAccess =>
       access.valid && (!services.hasDav || access.davCompatible);
   bool _running = false;
@@ -40,7 +44,14 @@ class ServerController extends ChangeNotifier {
   bool get validPort => portNumber != null;
   String get address => 'http://$host:${portNumber ?? '—'}';
 
-  String get davAddress => '$address/dav';
+  String get davAddress => _useDavRoot ? address : '$address/dav';
+
+  void setDavAtRoot(bool value) {
+    if (!editable || value == davAtRoot) return;
+    _davAtRoot = value;
+    notifyListeners();
+    _prefs.setBool('davAtRoot', value);
+  }
 
   void selectServices(Services value) {
     if (!editable || value == services) return;
@@ -82,7 +93,13 @@ class ServerController extends ChangeNotifier {
     _busy = true;
     notifyListeners();
     try {
-      await _server.start(directory, number, access, services: services);
+      await _server.start(
+        directory,
+        number,
+        access,
+        services: services,
+        davAtRoot: _useDavRoot,
+      );
       _running = true;
       _prefs.setString('port', port);
     } finally {

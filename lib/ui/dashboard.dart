@@ -12,9 +12,9 @@ import '../server/access.dart';
 import '../server/controller.dart';
 import '../server/native_server.dart';
 import 'access_dialog.dart';
+import 'preferences_dialog.dart';
 import 'server_card.dart';
 import 'settings.dart';
-import 'theme.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({
@@ -126,6 +126,16 @@ class _DashboardState extends State<Dashboard> with WindowListener {
     }
   }
 
+  void _showPreferences() {
+    showDialog<void>(
+      context: context,
+      builder: (_) => PreferencesDialog(
+        controller: server,
+        onLanguageChanged: widget.onLanguageChanged,
+      ),
+    );
+  }
+
   Future<void> _manage() async {
     final result = await showDialog<Access>(
       context: context,
@@ -205,7 +215,7 @@ class _DashboardState extends State<Dashboard> with WindowListener {
                 message: server.host == '127.0.0.1'
                     ? t.localOnly
                     : t.footer(server.services),
-                onChange: widget.onLanguageChanged,
+                onSettings: _showPreferences,
               ),
             ),
           ],
@@ -249,10 +259,10 @@ class _WindowBar extends StatelessWidget {
 }
 
 class _Footer extends StatelessWidget {
-  const _Footer({required this.message, required this.onChange});
+  const _Footer({required this.message, required this.onSettings});
 
   final String message;
-  final ValueChanged<Language> onChange;
+  final VoidCallback onSettings;
 
   Future<void> _showAbout(BuildContext context) async {
     final info = await PackageInfo.fromPlatform();
@@ -287,32 +297,16 @@ class _Footer extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        Theme(
-          data: theme.copyWith(
-            listTileTheme: theme.listTileTheme.copyWith(
-              minTileHeight: menuItemHeight,
-            ),
-          ),
-          child: PopupMenuButton<Language>(
-            tooltip: t.language,
-            icon: Icon(Icons.language_rounded, size: 20, color: color),
-            onSelected: onChange,
-            itemBuilder: (context) => [
-              for (final lang in Language.values)
-                CheckedPopupMenuItem(
-                  height: menuItemHeight,
-                  value: lang,
-                  checked: t == lang,
-                  child: Text(lang.label),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 4),
         IconButton(
           tooltip: t.about,
           icon: Icon(Icons.info_outline_rounded, size: 20, color: color),
           onPressed: () => _showAbout(context),
+        ),
+        const SizedBox(width: 4),
+        IconButton(
+          tooltip: t.preferences,
+          icon: Icon(Icons.settings_outlined, size: 20, color: color),
+          onPressed: onSettings,
         ),
       ],
     );

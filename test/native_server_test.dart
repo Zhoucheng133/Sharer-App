@@ -80,6 +80,20 @@ void main() {
       await request('PUT', '/dav/no.txt', 403, body: 'no');
       await server.stop();
 
+      await File('${directory.path}/sample.txt').writeAsString('sample');
+      await server.start(
+        directory.path,
+        port,
+        guest,
+        services: Services.dav,
+        davAtRoot: true,
+      );
+      expect(await request('PROPFIND', '/', 207), contains('>/sample.txt<'));
+      expect(await request('GET', '/sample.txt', 200), 'sample');
+      await request('PROPFIND', '/dav', 404);
+      await request('PUT', '/no.txt', 403, body: 'no');
+      await server.stop();
+
       const access = Access(
         anonymous: false,
         users: [
@@ -87,7 +101,13 @@ void main() {
           Account(name: 'editor', password: 'edit:1'),
         ],
       );
-      await server.start(directory.path, port, access, services: Services.both);
+      await server.start(
+        directory.path,
+        port,
+        access,
+        services: Services.both,
+        davAtRoot: true,
+      );
       await request('PROPFIND', '/dav', 401);
       await request(
         'PROPFIND',

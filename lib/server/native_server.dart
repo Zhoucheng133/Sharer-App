@@ -16,6 +16,9 @@ enum Services {
   final int mask;
   bool get hasWeb => this != dav;
   bool get hasDav => this != web;
+
+  // StartServices accepts the root path flag only in WebDAV-only mode.
+  int startMask(bool davAtRoot) => this == dav && davAtRoot ? mask | 4 : mask;
 }
 
 abstract interface class ShareServer {
@@ -24,6 +27,7 @@ abstract interface class ShareServer {
     int port,
     Access access, {
     Services services = Services.web,
+    bool davAtRoot = false,
   });
   Future<void> stop();
 }
@@ -51,6 +55,7 @@ class NativeServer implements ShareServer {
     int port,
     Access access, {
     Services services = Services.web,
+    bool davAtRoot = false,
   }) => Isolate.run(() async {
     // A dual-stack listener can bind while the advertised IPv4 port is busy.
     try {
@@ -68,7 +73,7 @@ class NativeServer implements ShareServer {
         directory.toNativeUtf8(allocator: arena),
         access.usersJson.toNativeUtf8(allocator: arena),
         access.anonymous && access.anonymousReadOnly ? 1 : 0,
-        services.mask,
+        services.startMask(davAtRoot),
       ),
     );
     if (status != 0) {

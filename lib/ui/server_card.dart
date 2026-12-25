@@ -55,7 +55,7 @@ class ServerCard extends StatelessWidget {
           Material(
             type: MaterialType.transparency,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 17, 195, 17),
+              padding: const EdgeInsets.fromLTRB(22, 17, 148, 17),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -168,10 +168,13 @@ class ServerCard extends StatelessWidget {
             ),
             const SizedBox(width: 9),
             Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
+              child: Tooltip(
+                message: address,
+                excludeFromSemantics: true,
                 child: Text(
                   address,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   semanticsLabel: dav
                       ? 'WebDAV $address'
                       : '${t.address} $address',

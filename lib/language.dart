@@ -33,7 +33,23 @@ enum Language {
   };
 
   String get about => _t('About', '关于', '關於');
+  String get preferences => _t('Settings', '设置', '設定');
   String get language => _t('Language', '语言', '語言');
+  String get davAtRoot => _t(
+    'Omit /dav from the WebDAV address',
+    '省略 WebDAV 地址中的 /dav',
+    '省略 WebDAV 位址中的 /dav',
+  );
+  String get davAtRootHint => _t(
+    'Only applies when WebDAV runs on its own.',
+    '仅在单独开启 WebDAV 时生效。',
+    '僅在單獨啟用 WebDAV 時生效。',
+  );
+  String get stopToChange => _t(
+    'Stop the server to change this setting.',
+    '请先停止服务再修改此设置。',
+    '請先停止服務再變更此設定。',
+  );
   String status(bool running) => running
       ? _t('Server is running', '服务运行中', '服務執行中')
       : _t('Server is offline', '服务尚未启动', '服務尚未啟動');
