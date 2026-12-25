@@ -6,6 +6,7 @@ import 'package:sharer_app/main.dart';
 import 'package:sharer_app/server/access.dart';
 import 'package:sharer_app/server/controller.dart';
 import 'package:sharer_app/server/native_server.dart';
+import 'package:sharer_app/ui/beacon.dart';
 
 class _Server implements ShareServer {
   Access? active;
@@ -54,6 +55,51 @@ void main() {
       expect(next.anonymous, isFalse);
     },
   );
+
+  testWidgets('beacon follows start and stop and respects reduced motion', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'path': '/Users/Shared'});
+    final prefs = await SharedPreferences.getInstance();
+    final controller = ServerController(prefs, _Server());
+    await tester.pumpWidget(SharerApp(prefs: prefs, controller: controller));
+    await tester.pumpAndSettle();
+
+    double progress() {
+      final paint = tester.widget<CustomPaint>(
+        find.byWidgetPredicate(
+          (widget) => widget is CustomPaint && widget.painter is Beacon,
+        ),
+      );
+      return (paint.painter! as Beacon).progress;
+    }
+
+    expect(progress(), 0);
+    await controller.start();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(progress(), inExclusiveRange(0, 1));
+    await tester.pumpAndSettle();
+    expect(progress(), 1);
+
+    await controller.stop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(progress(), inExclusiveRange(0, 1));
+    await tester.pumpAndSettle();
+    expect(progress(), 0);
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pump();
+    await controller.start();
+    await tester.pump();
+    expect(progress(), 1);
+    await controller.stop();
+    await tester.pump();
+    expect(progress(), 0);
+  });
 
   for (final dark in [false, true]) {
     testWidgets('dashboard controls, permissions and locale (dark=$dark)', (
