@@ -29,30 +29,32 @@ Also available in English. Click [HERE](/documents/en.md) to view the English ve
 
 ### App
 
-<img src="demo/cn/1.png" width=500/>
+<img src="screenshots/cn/light.png" alt="Sharer 浅色模式" width="500"/>
 
 ### 页面
 
-> [!NOTE]
-> 前端页面的语言跟随浏览器语言
+<img src="screenshots/cn/web1.png" width="600"/>
 
-<img src="demo/cn/2.png"/>
+<img src="screenshots/cn/web2.png" width="600"/>
 
-<img src="demo/cn/3.png"/>
+<img src="screenshots/cn/web3.png" width="600"/>
 
 ## 在你的设备上构建
 
-如果你需要手动构建Sharer-Core的动态库，你可以前往[Sharer-Core的仓库页面](https://github.com/Zhoucheng133/Sharer-Core)查看
+### 动态库
+
+如果你需要手动构建Sharer-Core的动态库，你可以查看本项目的`core`子模块查看  
+本项目中已经包含Windows和macOS的二进制动态库，位于`windows/libserver.dll`和`macos/libserver.dylib`中，如果你想要手动构建，替换它们即可
+
+### App
 
 你需要在你的设备上安装Flutter (本项目使用的Flutter `3.41`)
 
-### 对于Windows系统
+```bash
+# 构建macOS App
+flutter build macos
 
-你需要先使用`flutter build windows`生成App，然后将动态库复制到App的目录（如何构建Windows动态库见[Sharer-Core](https://github.com/Zhoucheng133/Sharer-Core)仓库），**注意把它重命名为`libserver.dll`**）
-
-### 对于macOS系统
-1. 你需要提前把动态库文件复制到`/macos`这个文件夹中（如何构建macOS动态库见[Sharer-Core](https://github.com/Zhoucheng133/Sharer-Core)仓库），**注意把它重命名为`libserver.dylib`**）。  
-   **`macos`文件夹中已有这个动态库，如果你想手动构建动态库请替换它，不想手动构建可以直接使用仓库内的**
-
-2. 使用`flutter build macos`构建Sharer App即可
+# 构建Windows App
+flutter build windows
+```
 

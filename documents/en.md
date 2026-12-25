@@ -1,5 +1,9 @@
 # Sharer-App
 
+[简体中文](../README.md)
+
+## Introduction
+
 <img src="../icon/icon.png" height=100/>
 
 ![License](https://img.shields.io/badge/License-MIT-dark_green)
@@ -8,12 +12,12 @@
   <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200"/>
 </a>
 
-This is an app that turns your local machine (Windows & Mac) into a file server, allowing various devices to access files via a web browser within the local area network (LAN). If you're looking for the mobile version, please visit the [Sharer Mobile](https://github.com/Zhoucheng133/Sharer-Mobile) repository.
+Sharer turns your Windows PC or Mac into a file server. Other devices on the same local network can access your files through a web browser. For the mobile version, see [Sharer Mobile](https://github.com/Zhoucheng133/Sharer-Mobile).
 
 **★ Sharer** | **[Sharer Mobile](https://github.com/Zhoucheng133/Sharer-Mobile)**
 
-Core component: [Sharer-Core](https://github.com/Zhoucheng133/Sharer-Core)  
-Frontend page: [Sharer-Web](https://github.com/Zhoucheng133/Sharer-Web)
+[Sharer-Core](https://github.com/Zhoucheng133/Sharer-Core) provides the server.
+[Sharer-Web](https://github.com/Zhoucheng133/Sharer-Web) provides the web interface.
 
 ## Table of Contents
 
@@ -25,30 +29,32 @@ Frontend page: [Sharer-Web](https://github.com/Zhoucheng133/Sharer-Web)
 
 ### App
 
-<img src="../demo/en/1.png" width=500/>
+<img src="../screenshots/en/light.png" alt="Sharer in light mode" width="500"/>
 
 ### Web Page
 
-> [!NOTE]
-> The language of the frontend page follows the brower's language.
+<img src="../screenshots/en/web1.png" width="600"/>
 
-<img src="../demo/en/2.png" width=500/>
+<img src="../screenshots/en/web2.png" width="600"/>
 
-<img src="../demo/en/3.png" width=500/>
+<img src="../screenshots/en/web3.png" width="600"/>
 
 ## Build on Your Device
 
-If you need to manually build the Sharer-Core dynamic library, please refer to the [Sharer-Core repository page](https://github.com/Zhoucheng133/Sharer-Core).
+### Dynamic Libraries
 
-You need to have Flutter installed on your device (this project uses Flutter `3.41`).
+Sharer includes prebuilt Sharer-Core libraries for Windows (`windows/libserver.dll`) and macOS (`macos/libserver.dylib`).
 
-### For Windows
+To build the library yourself, follow the instructions in the [`core` submodule](../core) and replace the prebuilt library for your platform.
 
-First, use `flutter build windows` to generate the App. Then, copy the dynamic library to the App directory (refer to the [Sharer-Core](https://github.com/Zhoucheng133/Sharer-Core) repo for building the Windows library). **Note: You must rename it to `libserver.dll`**.
+### App
 
-### For macOS
+Install Flutter on your device. This project uses Flutter `3.41`.
 
-1. Copy the dynamic library file into the `/macos` folder in advance (refer to the [Sharer-Core](https://github.com/Zhoucheng133/Sharer-Core) repo for building the macOS library). **Note: You must rename it to `libserver.dylib`**.  
-   **The `macos` folder already contains this library; if you wish to build it manually, please replace it. Otherwise, you can use the one provided in the repository.**
+```bash
+# Build the macOS app
+flutter build macos
 
-2. Simply run `flutter build macos` to build the Sharer App.
+# Build the Windows app
+flutter build windows
+```
