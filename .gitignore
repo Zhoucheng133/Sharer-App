@@ -46,3 +46,6 @@ app.*.map.json
 
 /test/*
 !/test/*_test.dart
+
+windows/libserver.dll
+macos/libserver.dylib
