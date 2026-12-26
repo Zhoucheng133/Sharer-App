@@ -1,11 +1,9 @@
 更新内容：
-- 添加手动切换深色模式的开关
-- 添加Web页面打开图片缩放的功能
-- 添加上传速度的显示
-- 修复一些样式问题
+- 添加Web页面预览模式下左右箭头快速切换文件
+- 添加Web页面全屏预览界面
+- 修复无法预览svg文件的问题
 
 Changelog:
-- Added a toggle to turn dark mode on or off manually
-- Added support for zooming in and out of image previews in the web interface
-- Added a real-time upload speed indicator
-- Fixed several styling issues
+- Added left/right arrows in the web preview mode for quick file switching
+- Added a full-screen preview interface for web pages
+- Fixed an issue where SVG files could not be previewed
