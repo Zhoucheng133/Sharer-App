@@ -367,7 +367,18 @@ void main() {
       expect(server.active, isNull);
       await tap(find.byTooltip('设置'));
       expect(find.text('语言'), findsOneWidget);
+      Brightness brightness() =>
+          Theme.of(tester.element(find.byType(AlertDialog))).brightness;
+      await tap(find.text('深色'));
+      expect(brightness(), Brightness.dark);
+      expect(prefs.getString('themeMode'), 'dark');
+      await tap(find.text('浅色'));
+      expect(brightness(), Brightness.light);
+      await tap(find.text('自动'));
+      expect(brightness(), dark ? Brightness.dark : Brightness.light);
+      expect(prefs.getString('themeMode'), 'system');
       await tap(find.text('English'));
+      expect(find.text('Dark mode'), findsOneWidget);
       expect(find.text('Language'), findsOneWidget);
       await tap(find.byType(CloseButton));
       expect(prefs.getInt('langIndex'), 0);

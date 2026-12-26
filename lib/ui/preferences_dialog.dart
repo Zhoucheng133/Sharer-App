@@ -9,15 +9,23 @@ class PreferencesDialog extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onLanguageChanged,
+    required this.themeMode,
   });
 
   final ServerController controller;
   final ValueChanged<Language> onLanguageChanged;
+  final ValueNotifier<ThemeMode> themeMode;
 
   @override
   Widget build(BuildContext context) {
     final t = Language.of(context);
     final colors = Theme.of(context).colorScheme;
+    final segmentStyle = SegmentedButton.styleFrom(
+      textStyle: titleStyle,
+      selectedBackgroundColor: colors.primary,
+      selectedForegroundColor: colors.onPrimary,
+      side: BorderSide(color: colors.outlineVariant),
+    );
     return AlertDialog(
       scrollable: true,
       title: Row(
@@ -47,17 +55,33 @@ class PreferencesDialog extends StatelessWidget {
               ],
               selected: {t},
               onSelectionChanged: (values) => onLanguageChanged(values.single),
-              style: SegmentedButton.styleFrom(
-                textStyle: titleStyle,
-                selectedBackgroundColor: colors.primary,
-                selectedForegroundColor: colors.onPrimary,
-                side: BorderSide(color: colors.outlineVariant),
+              style: segmentStyle,
+            ),
+            const SizedBox(height: 20),
+            Text(t.darkMode, style: titleStyle),
+            const SizedBox(height: 10),
+            ValueListenableBuilder<ThemeMode>(
+              valueListenable: themeMode,
+              builder: (context, mode, _) => SegmentedButton<ThemeMode>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    label: Text(t.automatic),
+                  ),
+                  ButtonSegment(value: ThemeMode.light, label: Text(t.light)),
+                  ButtonSegment(value: ThemeMode.dark, label: Text(t.dark)),
+                ],
+                selected: {mode},
+                onSelectionChanged: (values) => themeMode.value = values.single,
+                style: segmentStyle,
               ),
             ),
             const SizedBox(height: 20),
             ListenableBuilder(
               listenable: controller,
               builder: (context, _) => SwitchListTile(
+                splashRadius: 0,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 4,

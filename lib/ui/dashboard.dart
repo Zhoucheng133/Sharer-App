@@ -21,10 +21,12 @@ class Dashboard extends StatefulWidget {
     super.key,
     required this.controller,
     required this.onLanguageChanged,
+    required this.themeMode,
   });
 
   final ServerController controller;
   final ValueChanged<Language> onLanguageChanged;
+  final ValueNotifier<ThemeMode> themeMode;
 
   @override
   State<Dashboard> createState() => _DashboardState();
@@ -132,6 +134,7 @@ class _DashboardState extends State<Dashboard> with WindowListener {
       builder: (_) => PreferencesDialog(
         controller: server,
         onLanguageChanged: widget.onLanguageChanged,
+        themeMode: widget.themeMode,
       ),
     );
   }

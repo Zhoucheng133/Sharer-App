@@ -35,6 +35,10 @@ enum Language {
   String get about => _t('About', '关于', '關於');
   String get preferences => _t('Settings', '设置', '設定');
   String get language => _t('Language', '语言', '語言');
+  String get darkMode => _t('Dark mode', '深色模式', '深色模式');
+  String get automatic => _t('Auto', '自动', '自動');
+  String get light => _t('Light', '浅色', '淺色');
+  String get dark => _t('Dark', '深色', '深色');
   String get davAtRoot => _t(
     'Omit /dav from the WebDAV address',
     '省略 WebDAV 地址中的 /dav',

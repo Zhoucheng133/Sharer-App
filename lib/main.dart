@@ -58,6 +58,24 @@ class _SharerAppState extends State<SharerApp> {
     widget.prefs.getInt('langIndex'),
   );
 
+  late final _themeMode = ValueNotifier(
+    ThemeMode.values.firstWhere(
+      (mode) => mode.name == widget.prefs.getString('themeMode'),
+      orElse: () => ThemeMode.system,
+    ),
+  )..addListener(_changeTheme);
+
+  void _changeTheme() {
+    setState(() {});
+    widget.prefs.setString('themeMode', _themeMode.value.name);
+  }
+
+  @override
+  void dispose() {
+    _themeMode.dispose();
+    super.dispose();
+  }
+
   void _changeLanguage(Language language) {
     setState(() => _language = language);
     widget.prefs.setInt('langIndex', language.index);
@@ -69,12 +87,14 @@ class _SharerAppState extends State<SharerApp> {
       title: 'Sharer',
       debugShowCheckedModeBanner: false,
       theme: sharerTheme(Brightness.light),
+      themeMode: _themeMode.value,
       darkTheme: sharerTheme(Brightness.dark),
       locale: _language.locale,
       supportedLocales: Language.values.map((lang) => lang.locale),
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: Dashboard(
         controller: widget.controller,
+        themeMode: _themeMode,
         onLanguageChanged: _changeLanguage,
       ),
     );
