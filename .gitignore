@@ -51,3 +51,4 @@ windows/libserver.dll
 macos/libserver.dylib
 
 /push.sh
+/pull.sh
