@@ -1,11 +1,11 @@
 更新内容：
-- 添加了WebDAV的支持
-- 添加了一些动画
-- 修复Web端文件预览焦点问题
-- 修复Web端音视频播放器遮挡内容的问题
+- 添加手动切换深色模式的开关
+- 添加Web页面打开图片缩放的功能
+- 添加上传速度的显示
+- 修复一些样式问题
 
 Changelog:
-- Added support for WebDAV
-- Added some animations
-- Fixed an issue with focus in the web-based file previewer
-- Fixed an issue where the web-based audio/video player would obstruct other content
+- Added a toggle to turn dark mode on or off manually
+- Added support for zooming in and out of image previews in the web interface
+- Added a real-time upload speed indicator
+- Fixed several styling issues
