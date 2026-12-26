@@ -37,15 +37,42 @@ class _DashboardState extends State<Dashboard> with WindowListener {
   ServerController get server => widget.controller;
   Language get t => Language.of(context);
   bool _closing = false;
+  bool _aboutOpen = false;
+  static const _menu = MethodChannel('sharer/menu');
+
+  Future<void> _showAbout() async {
+    if (_aboutOpen) return;
+    _aboutOpen = true;
+    try {
+      final info = await PackageInfo.fromPlatform();
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (_) => SharerAboutDialog(
+          version: info.version,
+          onGitHub: () => _open('https://github.com/Zhoucheng133/Sharer-App'),
+        ),
+      );
+    } finally {
+      _aboutOpen = false;
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     windowManager.addListener(this);
+    if (Platform.isMacOS) {
+      _menu.setMethodCallHandler((call) async {
+        if (call.method != 'showAbout') throw MissingPluginException();
+        await _showAbout();
+      });
+    }
   }
 
   @override
   void dispose() {
+    if (Platform.isMacOS) _menu.setMethodCallHandler(null);
     windowManager.removeListener(this);
     super.dispose();
   }
@@ -220,8 +247,7 @@ class _DashboardState extends State<Dashboard> with WindowListener {
                     ? t.localOnly
                     : t.footer(server.services),
                 onSettings: _showPreferences,
-                onGitHub: () =>
-                    _open('https://github.com/Zhoucheng133/Sharer-App'),
+                onAbout: _showAbout,
               ),
             ),
           ],
@@ -268,22 +294,12 @@ class _Footer extends StatelessWidget {
   const _Footer({
     required this.message,
     required this.onSettings,
-    required this.onGitHub,
+    required this.onAbout,
   });
 
   final String message;
   final VoidCallback onSettings;
-  final VoidCallback onGitHub;
-
-  Future<void> _showAbout(BuildContext context) async {
-    final info = await PackageInfo.fromPlatform();
-    if (!context.mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (_) =>
-          SharerAboutDialog(version: info.version, onGitHub: onGitHub),
-    );
-  }
+  final VoidCallback onAbout;
 
   @override
   Widget build(BuildContext context) {
@@ -309,7 +325,7 @@ class _Footer extends StatelessWidget {
         IconButton(
           tooltip: t.about,
           icon: Icon(Icons.info_outline_rounded, size: 20, color: color),
-          onPressed: () => _showAbout(context),
+          onPressed: onAbout,
         ),
         const SizedBox(width: 4),
         IconButton(
