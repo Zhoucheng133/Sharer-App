@@ -21,7 +21,7 @@ go build -buildmode=c-shared \
   -ldflags='-s -w -extldflags=-Wl,-install_name,@rpath/libserver.dylib' \
   -o build/libserver.dylib .
 
-lipo -verify_arch arm64 build/libserver.dylib
+lipo build/libserver.dylib -verify_arch arm64
 exports=$(nm -gU build/libserver.dylib)
 for symbol in StartServer StartServices StopServer; do
   grep -q " _$symbol$" <<< "$exports" || { echo "Missing $symbol" >&2; exit 1; }
