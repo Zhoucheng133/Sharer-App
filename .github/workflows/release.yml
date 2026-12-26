@@ -26,6 +26,26 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - name: Build macOS library
+        if: runner.os == 'macOS'
+        run: ./rebuild-core.sh
+      - name: Build Windows library
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: call rebuild-core.bat
       - uses: subosito/flutter-action@v2
         with:
           channel: stable

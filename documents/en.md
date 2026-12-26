@@ -50,20 +50,26 @@ Use the addresses on your server card. Both services share the folder, port, acc
 
 ## Build on Your Device
 
-### Dynamic Libraries
+The repository no longer includes prebuilt Sharer-Core libraries. Build the native library for your platform before building the Flutter app.
 
-Sharer includes prebuilt Sharer-Core libraries for Windows (`windows/libserver.dll`) and macOS (`macos/libserver.dylib`).
+Both platforms require Git, Go (see `core/go.mod` for the version), Node.js 22, Bun 1.4.4, and Flutter 3.41.6. After cloning the repository, run `git submodule update --init --recursive` from the project root.
 
-To build the library yourself, follow the instructions in the [`core` submodule](../core) and replace the prebuilt library for your platform.
+### macOS ARM64
 
-### App
-
-Install Flutter on your device. This project uses Flutter `3.41`.
+Install Xcode and its Command Line Tools, then run these commands from the project root.
 
 ```bash
-# Build the macOS app
+./rebuild-core.sh
 flutter build macos
+```
 
-# Build the Windows app
+### Windows x64
+
+Install Visual Studio with the **Desktop development with C++** workload. Install 64-bit MinGW-w64 to compile the Go library and add its `bin` directory to `PATH` so that `gcc` and `objdump` are available in your terminal. Run these commands from the project root.
+
+```powershell
+.\rebuild-core.bat
 flutter build windows
 ```
+
+Each script builds the web frontend and embeds it in the native library for your platform. The macOS script creates `macos/libserver.dylib`, and the Windows script creates `windows/libserver.dll`. After updating Sharer-Core or the web frontend, rerun the script for your platform and make sure it succeeds before rebuilding the app.

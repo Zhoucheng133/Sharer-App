@@ -50,20 +50,26 @@ Sharer 可以将 Windows 或 Mac 上的文件夹共享给局域网内的浏览�
 
 ## 在你的设备上构建
 
-### 动态库
+仓库不再包含预编译的动态库。构建 Flutter 应用前，请先从源码生成动态库。
 
-如果你需要手动构建Sharer-Core的动态库，你可以查看本项目的`core`子模块查看  
-本项目中已经包含Windows和macOS的二进制动态库，位于`windows/libserver.dll`和`macos/libserver.dylib`中，如果你想要手动构建，替换它们即可
+两个平台都需要 Git、Go（版本见 `core/go.mod`）、Node.js 22、Bun 1.4.4 和 Flutter 3.41.6。首次克隆后，在项目根目录运行 `git submodule update --init --recursive`。
 
-### App
+### macOS ARM64
 
-你需要在你的设备上安装Flutter (本项目使用的Flutter `3.41`)
+安装 Xcode 及命令行工具，在项目根目录执行：
 
 ```bash
-# 构建macOS App
+./rebuild-core.sh
 flutter build macos
+```
 
-# 构建Windows App
+### Windows x64
+
+安装 Visual Studio 的「使用 C++ 的桌面开发」工作负载，以及用于编译 Go 动态库的 64 位 MinGW-w64。将 MinGW-w64 的 `bin` 目录加入 `PATH`，确保终端可以运行 `gcc` 和 `objdump`。在项目根目录执行：
+
+```powershell
+.\rebuild-core.bat
 flutter build windows
 ```
 
+两个脚本都会先构建网页前端，再将网页资源嵌入本平台的动态库。macOS 生成 `macos/libserver.dylib`，Windows 生成 `windows/libserver.dll`。更新核心或网页前端后，请重新运行对应脚本，成功后再构建应用。
