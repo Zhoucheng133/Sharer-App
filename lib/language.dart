@@ -33,6 +33,7 @@ enum Language {
   };
 
   String get about => _t('About', '关于', '關於');
+  String get licenses => _t('Open source licenses', '开源许可', '開源授權');
   String get preferences => _t('Settings', '设置', '設定');
   String get language => _t('Language', '语言', '語言');
   String get darkMode => _t('Dark mode', '深色模式', '深色模式');

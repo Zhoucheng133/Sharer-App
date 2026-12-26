@@ -11,6 +11,7 @@ import '../language.dart';
 import '../server/access.dart';
 import '../server/controller.dart';
 import '../server/native_server.dart';
+import 'about_dialog.dart';
 import 'access_dialog.dart';
 import 'preferences_dialog.dart';
 import 'server_card.dart';
@@ -154,10 +155,10 @@ class _DashboardState extends State<Dashboard> with WindowListener {
     if (mounted) _message(t.copied);
   }
 
-  Future<void> _open() async {
+  Future<void> _open(String address) async {
     try {
       final opened = await launchUrl(
-        Uri.parse(server.address),
+        Uri.parse(address),
         mode: LaunchMode.externalApplication,
       );
       if (mounted && !opened) _message(t.browserError);
@@ -200,7 +201,7 @@ class _DashboardState extends State<Dashboard> with WindowListener {
                       controller: server,
                       onToggle: _toggle,
                       onCopy: _copy,
-                      onOpen: _open,
+                      onOpen: () => _open(server.address),
                     ),
                     const SizedBox(height: 18),
                     Settings(
@@ -219,6 +220,8 @@ class _DashboardState extends State<Dashboard> with WindowListener {
                     ? t.localOnly
                     : t.footer(server.services),
                 onSettings: _showPreferences,
+                onGitHub: () =>
+                    _open('https://github.com/Zhoucheng133/Sharer-App'),
               ),
             ),
           ],
@@ -262,20 +265,23 @@ class _WindowBar extends StatelessWidget {
 }
 
 class _Footer extends StatelessWidget {
-  const _Footer({required this.message, required this.onSettings});
+  const _Footer({
+    required this.message,
+    required this.onSettings,
+    required this.onGitHub,
+  });
 
   final String message;
   final VoidCallback onSettings;
+  final VoidCallback onGitHub;
 
   Future<void> _showAbout(BuildContext context) async {
     final info = await PackageInfo.fromPlatform();
     if (!context.mounted) return;
-    showAboutDialog(
+    await showDialog<void>(
       context: context,
-      applicationName: 'Sharer',
-      applicationVersion: info.version,
-      applicationIcon: Image.asset('icon/icon.png', width: 64, height: 64),
-      applicationLegalese: '© ${DateTime.now().year} 周诚 · MIT License',
+      builder: (_) =>
+          SharerAboutDialog(version: info.version, onGitHub: onGitHub),
     );
   }
 
