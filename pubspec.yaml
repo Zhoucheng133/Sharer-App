@@ -13,7 +13,6 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  msix: ^3.16.12
   package_info_plus: ^8.3.0
   shared_preferences: ^2.3.5
   url_launcher: ^6.3.1
@@ -32,15 +31,3 @@ flutter:
     - family: "PuHui"
       fonts:
         - asset: fonts/AlibabaPuHuiTi-3-Regular.ttf
-
-msix_config:
-  display_name: Sharer
-  publisher_display_name: ZhouCheng
-  identity_name: ZhouCheng.Sharer
-  msix_version: 3.1.3.0
-  logo_path: icon/icon.png
-  trim_logo: false
-  capabilities: internetClient, internetClientServer
-  languages: zh-cn, zh-tw, en-us
-  publisher: # Publisher HERE
-  store: true
