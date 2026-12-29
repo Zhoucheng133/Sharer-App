@@ -5,7 +5,9 @@ if not exist core\.git (
   git submodule update --init -- core || exit /b 1
 )
 cd core || exit /b 1
-git submodule update --init --recursive -- frontend || exit /b 1
+if not exist frontend\.git (
+  git submodule update --init --recursive -- frontend || exit /b 1
+)
 cd frontend || exit /b 1
 bun install --frozen-lockfile || exit /b 1
 bun run build || exit /b 1

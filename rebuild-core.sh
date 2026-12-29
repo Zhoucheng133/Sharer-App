@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 
 [[ -e core/.git ]] || git submodule update --init -- core
 cd core
-git submodule update --init --recursive -- frontend
+[[ -e frontend/.git ]] || git submodule update --init --recursive -- frontend
 (
   cd frontend
   bun install --frozen-lockfile
