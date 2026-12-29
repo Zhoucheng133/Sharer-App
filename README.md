@@ -10,6 +10,9 @@ Also available in English. Click [HERE](/documents/en.md) to view the English ve
 
 Sharer 可以将 Windows 或 Mac 上的文件夹共享给局域网内的浏览器和 WebDAV 客户端。移动版请查看 [Sharer Mobile](https://github.com/Zhoucheng133/Sharer-Mobile)。
 
+> [!NOTE]
+> 本项目主要由 **Vibe Coding** 完成。如果你发现问题，欢迎提交 Issue 或 PR。
+
 在“服务器配置”中选择“网页”“WebDAV”或“同时开启”，再启动服务。首次使用默认只开启网页，之后会记住上次的选择。切换模式前请先停止服务。
 
 - 浏览器访问 `http://192.168.1.120:8080`。

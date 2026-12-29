@@ -8,9 +8,8 @@
 
 ![License](https://img.shields.io/badge/License-MIT-dark_green)
 
-<a href="https://apps.microsoft.com/detail/9n4xj4w1ch2h?referrer=appbadge&mode=direct">
-  <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200"/>
-</a>
+> [!NOTE]
+> This project was mainly built through **vibe coding**. If you find an issue, feel free to open an Issue or PR.
 
 Sharer turns your Windows PC or Mac into a file server. Other devices on the same local network can access your files through a browser or WebDAV client. For the mobile version, see [Sharer Mobile](https://github.com/Zhoucheng133/Sharer-Mobile).
 
